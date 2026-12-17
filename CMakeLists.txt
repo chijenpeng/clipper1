@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(Clipper1 VERSION 0.1.1 LANGUAGES C CXX)
+project(Clipper1 VERSION 0.1.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -49,6 +49,11 @@ target_link_libraries(clipper1_test PRIVATE clipper1_dsp juce::juce_recommended_
 target_compile_options(clipper1_test PRIVATE ${CLIPPER_TEST_OPTIONS})
 enable_testing()
 add_test(NAME clipper1_test COMMAND clipper1_test)
+
+# Randomised interleavings of the audio thread, the message thread and the host over the Link coupling.
+add_executable(clipper1_link_test tests/linked_controls_test.cpp)
+target_compile_options(clipper1_link_test PRIVATE ${CLIPPER_TEST_OPTIONS})
+add_test(NAME link_test COMMAND clipper1_link_test)
 
 juce_add_plugin(Clipper1
     PRODUCT_NAME "${CLIPPER_NAME}"

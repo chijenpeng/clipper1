@@ -108,11 +108,15 @@ odd, monotonic, continuous, smooth), the gain rule, dual mono, non-finite input,
 supported rate with oversampling Off and with the final clip on, aliasing, latency (reported equals the
 oversampler's and equals the measured impulse delay, also on the fly), smoothing (largest sample step against a
 bound derived from the smoothing coefficient, including factor changes), allocation-free processing and the
-Link coupling. It prints PASS or FAIL per check and exits non-zero on any failure.
+Link coupling. It prints PASS or FAIL per check and exits non-zero on any failure. `clipper1_link_test`
+(CTest `link_test`) runs randomised interleavings of the audio thread, the message thread and the host
+over the Link coupling and checks that Threshold and Ceiling stay together however late the message
+thread runs.
 
 ```sh
 ./build/clipper1_test             # all checks
 ./build/clipper1_test ceiling     # one group: curve, gain, ceiling, aliasing, latency, smoothing, realtime, link
+./build/clipper1_link_test        # the Link coupling under late message-thread writes
 cmake --build build --target clipper1_snapshot
 ./build/clipper1_snapshot_artefacts/Release/clipper1_snapshot docs/editor.png   # optional: editorScale pixelScale
 tools/package_macos.sh            # macOS package from a clean commit, after a build-release build

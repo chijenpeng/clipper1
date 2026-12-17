@@ -61,11 +61,9 @@ private:
     int choice (const char* id, int lastIndex) const noexcept { return juce::jlimit (0, lastIndex, juce::roundToInt (param (id))); }
     /** The current Threshold / Ceiling pair becomes Link's baseline: nothing moves. */
     void resetLink() noexcept;
-    void writeBack (const char* id, std::atomic<float>& pending);
 
     clipper::Clipper clipperDsp;
     clipper::LinkedControls link;
-    std::atomic<float> pendingThreshold { NAN }, pendingCeiling { NAN };
     int reportedLatency = 0;   // audio thread: the latency last sent to the host
     std::atomic<bool> linkResetPending { false };   // a restored state re-baselines Link, on the audio thread
 

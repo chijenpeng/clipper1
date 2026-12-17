@@ -569,12 +569,29 @@ void testLink()
     LinkedControls link;
     link.setRange (-30.0f, 0.0f);
     link.reset (-6.0f, -1.0f, true);
-    auto r = link.update (-9.0f, -1.0f, true);
-    check (r.writeCeiling && std::abs (r.ceilingDb + 4.0f) < 1e-5f && std::abs (r.thresholdDb + 9.0f) < 1e-5f,
+    float rawT = -6.0f, rawC = -1.0f;   // the parameters
+    const auto block = [&] (bool linked) { link.sample(); return link.update (rawT, rawC, linked); };
+    const auto messageThread = [&]   // writes what was posted, as the AsyncUpdater does
+    {
+        link.flush ([&] (float n) { rawT = std::round ((-30.0f + 30.0f * n) * 10.0f) / 10.0f; },
+                    [&] (float n) { rawC = std::round ((-30.0f + 30.0f * n) * 10.0f) / 10.0f; });
+    };
+    rawT = -9.0f;
+    auto r = block (true);
+    check (r.trigger && std::abs (r.ceilingDb + 4.0f) < 1e-5f && std::abs (r.thresholdDb + 9.0f) < 1e-5f,
            "Link: Threshold -3 dB moves the Ceiling -3 dB");
+    for (int i = 0; i < 5000; ++i)   // the message thread is late, however late
+        r = block (true);
+    const bool late = std::abs (r.ceilingDb + 4.0f) < 1e-5f && rawC == -1.0f;
+    messageThread();
+    r = block (true);
+    check (late && rawC == -4.0f && ! r.trigger && std::abs (r.ceilingDb + 4.0f) < 1e-5f && r.thresholdDb == -9.0f,
+           "Link: the write-back lands 5000 blocks late and is not taken for a move");
     link.reset (-6.0f, -1.0f, false);
-    r = link.update (-9.0f, -1.0f, false);
-    check (! r.writeCeiling && ! r.writeThreshold && std::abs (r.ceilingDb + 1.0f) < 1e-5f, "Link off: the controls are independent");
+    rawT = -9.0f;
+    rawC = -1.0f;
+    r = block (false);
+    check (! r.trigger && std::abs (r.ceilingDb + 1.0f) < 1e-5f, "Link off: the controls are independent");
 }
 } // namespace
 
